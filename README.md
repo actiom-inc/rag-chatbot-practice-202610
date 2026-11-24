@@ -132,6 +132,22 @@ AIコーディングツールへ指示文を1つずつ渡し、編集された�
 
 余裕があれば、[04_travel_policy.txt](samples/04_travel_policy.txt) も登録してください。先ほどの講義で登場した宿泊費の例と同じ条件で、「大阪出張で1泊13,000円のホテルを使える？」と質問し、宿泊費上限と例外条件の両方が参照されているか確認できます。
 
+### 応用チャレンジ（STEP 4まで終わった人向け）
+
+STEP 4の完成版をもとに、次の3つから**1つ選んで**機能を追加します。どれも追加のライブラリは不要です。
+
+| 課題 | 追加する機能 | AIへの指示文 | 完了条件 |
+| --- | --- | --- | --- |
+| A | 会話の流れを踏まえた検索 | [challenge_a.md](prompts/challenge_a.md) | 「それ」を含む2問目でも、正しい資料が検索される |
+| B | 登録資料の一覧・削除・更新 | [challenge_b.md](prompts/challenge_b.md) | 改訂版を再登録しても古い情報が残らない |
+| C | 評価セットで自動チェック | [challenge_c.md](prompts/challenge_c.md) | 設定ごとの正解数を表で比べられる |
+
+**A：会話の流れを踏まえた検索**　01〜04を登録して検索チャンク数を1にし、「研修の申込期限は？」に続けて「それには何を持っていけばいい？」と質問します。検索の前に質問を書き換えることで、ノートパソコンと社内アカウントの記載が検索されれば成功です。
+
+**B：登録資料の一覧・削除・更新**　[01_ai_training.txt](samples/01_ai_training.txt) を登録したあと、締切日を変更した改訂版 [challenge/01_ai_training.txt](samples/challenge/01_ai_training.txt) を登録します。「研修の申込期限は？」に2026年12月5日と回答され、検索された資料に11月30日が残っていなければ成功です。
+
+**C：評価セットで自動チェック**　01〜04を登録し、[eval_questions.csv](samples/challenge/eval_questions.csv) の10問を検索チャンク数1・3・8でそれぞれ実行します。正解数の違いと、不正解の原因が検索と回答のどちらにあるかを説明できれば成功です。
+
 ## 4. うまく実装できないとき
 
 各STEPの完成版コードが用意されています。途中からやり直す場合は、**必要なSTEPのコマンドを1つだけ**実行してください。
@@ -141,6 +157,12 @@ docker compose run --rm --user 0:0 app python scripts/restore_checkpoint.py step
 docker compose run --rm --user 0:0 app python scripts/restore_checkpoint.py step2
 docker compose run --rm --user 0:0 app python scripts/restore_checkpoint.py step3
 docker compose run --rm --user 0:0 app python scripts/restore_checkpoint.py step4
+~~~
+
+応用チャレンジの完成版は、`step4` の部分を `challenge_a`、`challenge_b`、`challenge_c` のいずれかに置き換えて実行します。
+
+~~~bash
+docker compose run --rm --user 0:0 app python scripts/restore_checkpoint.py challenge_a
 ~~~
 
 この操作は対象のコードを**上書き**します。復元時だけホストファイルへの書き込み権限を確保するためコンテナをrootで実行します。元のコードはDockerボリュームの **.data/backups/** にバックアップされます。登録済みの資料は残ります。復帰後はアプリの画面を再読み込みしてください。
@@ -167,6 +189,8 @@ docker compose ps
 | [02_remote_work.txt](samples/02_remote_work.txt) | 在宅勤務の申請とセキュリティ |
 | [03_helpdesk.txt](samples/03_helpdesk.txt) | 情報システム部のFAQ |
 | [04_travel_policy.txt](samples/04_travel_policy.txt) | 国内宿泊費の上限・例外条件・精算方法 |
+| [challenge/01_ai_training.txt](samples/challenge/01_ai_training.txt) | 応用B用。申込期限を12月5日に変更したAI研修案内の改訂版 |
+| [challenge/eval_questions.csv](samples/challenge/eval_questions.csv) | 応用C用。質問・期待キーワード・期待する参照ファイルの評価セット（10問） |
 
 ## 6. 利用上の注意
 

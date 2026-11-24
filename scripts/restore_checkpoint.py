@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STEPS = {"step1", "step2", "step3", "step4"}
+STEPS = {"step1", "step2", "step3", "step4", "challenge_a", "challenge_b", "challenge_c"}
 
 
 def restore(step: str, root: Path = ROOT) -> Path:
@@ -37,7 +37,7 @@ def restore(step: str, root: Path = ROOT) -> Path:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="STEP完成版を復元する")
+    parser = argparse.ArgumentParser(description="STEP・応用課題の完成版を復元する")
     parser.add_argument("step", choices=sorted(STEPS))
     args = parser.parse_args()
     restore(args.step)

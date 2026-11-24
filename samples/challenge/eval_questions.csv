@@ -1,0 +1,11 @@
+question,expected_keywords,expected_source
+研修の申込期限は？,11月30日,01_ai_training.txt
+いつまでに参加申請すればいい？,11月30日,01_ai_training.txt
+AI研修の参加費はいくら？,無料,01_ai_training.txt
+在宅勤務の申請はいつまでに必要？,前営業日;18:00|18時,02_remote_work.txt
+在宅勤務の通信費補助は月いくら？,"1,000円",02_remote_work.txt
+VPNに接続できないときはどうする？,再起動,03_helpdesk.txt
+社内ITサポートの受付時間は？,9:00|9時;18:00|18時,03_helpdesk.txt
+"大阪出張で1泊13,000円のホテルは使える？","12,000円;承認",04_travel_policy.txt
+出張後の精算はいつまでに行う？,5営業日,04_travel_policy.txt
+来年度のAI研修予算は？,確認できません|記載されていません|記載していません|記載がありません|記載はありません,

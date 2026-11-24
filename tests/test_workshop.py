@@ -33,6 +33,27 @@ class CheckpointTests(unittest.TestCase):
             if step != "step1":
                 self.assertTrue((ROOT / "checkpoints" / step / "rag.py").is_file())
 
+    def test_challenge_checkpoints_exist_and_compile(self):
+        for name in ("challenge_a", "challenge_b", "challenge_c"):
+            for filename in ("app.py", "rag.py"):
+                path = ROOT / "checkpoints" / name / filename
+                self.assertTrue(path.is_file(), path)
+                compile(path.read_text(encoding="utf-8"), str(path), "exec")
+        self.assertTrue((ROOT / "samples/challenge/01_ai_training.txt").is_file())
+        self.assertTrue((ROOT / "samples/challenge/eval_questions.csv").is_file())
+
+    def test_challenge_restore(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "checkpoints/challenge_b").mkdir(parents=True)
+            (root / "checkpoints/challenge_b/app.py").write_text("new app", encoding="utf-8")
+            (root / "checkpoints/challenge_b/rag.py").write_text("new rag", encoding="utf-8")
+            (root / "practice").mkdir()
+            (root / "practice/rag.py").write_text("old rag", encoding="utf-8")
+            backup = restore("challenge_b", root)
+            self.assertEqual((root / "practice/rag.py").read_text(), "new rag")
+            self.assertEqual((backup / "practice/rag.py").read_text(), "old rag")
+
     def test_chunking(self):
         import ast
         source = (ROOT / "checkpoints/step4/rag.py").read_text(encoding="utf-8")
