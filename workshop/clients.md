@@ -46,7 +46,7 @@ claude
 
 ### [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/)
 
-この作業フォルダのプロジェクト設定に追加します。
+この作業フォルダのプロジェクト設定に追加します。初回は先に作業フォルダで `gemini` を開きます。[フォルダの信頼確認](https://geminicli.com/docs/cli/trusted-folders/) が表示されたら、自分で作成したフォルダと申請書の中身を確認し、対象をこのフォルダだけに限定して **Trust folder** を選びます。いったん `/quit` で終了してから以下を実行します。登録時に `untrusted workspace` と出た場合も同じ手順で確認します。
 
 ```sh
 gemini mcp add --scope project --transport http actiom-rag-lab http://127.0.0.1:8001/mcp
@@ -55,6 +55,8 @@ gemini
 ```
 
 ## 3. 接続を確かめる
+
+この教材はローカルの認証なしサーバーです。Codexで `Auth: Unsupported` と表示されても、認証機能についての表示なので、次の方法で接続を判断します。
 
 登録一覧に表示されても、まだツールを実行できるとは限りません。新しいセッションで `get_server_info` の実行を依頼し、サーバー名とバージョンが返るか確認します。利用許可を求められたら、対象ツールと引数を確認します。次に [STEP 4 の質問](README.md) を試します。
 
