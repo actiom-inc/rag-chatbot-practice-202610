@@ -1,0 +1,61 @@
+name: rag-mcp-workshop
+services:
+  rag:
+    build:
+      context: ..
+      dockerfile: workshop/Dockerfile
+      target: rag
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      HF_HUB_OFFLINE: "1"
+      CHROMA_PATH: /tmp/workshop-chroma
+    volumes:
+      - models:/models
+    # 前回のDBとは分離し、起動のたびに今回の4資料だけを登録する。
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+
+  mcp:
+    build:
+      context: ..
+      dockerfile: workshop/Dockerfile
+      target: mcp
+    command: ["python", "${WORKSHOP_SERVER:-server.py}"]
+    init: true
+    depends_on:
+      rag:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      RAG_URL: http://rag:8000
+      EMPLOYEE_URL: http://employees:8002
+    volumes:
+      - ./mcp_server:/lab:ro
+      - ./checkpoints:/answers:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  # 応用Cのみ。ホストへの公開は不要。
+  employees:
+    profiles: ["challenge"]
+    build:
+      context: ..
+      dockerfile: workshop/Dockerfile
+      target: rag
+    command: ["python", "-m", "uvicorn", "workshop.employee_api:app", "--host", "0.0.0.0", "--port", "8002"]
+    init: true
+
+volumes:
+  models:
