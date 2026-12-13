@@ -1,0 +1,48 @@
+name: MCP workshop
+on:
+  pull_request:
+    paths:
+      - "workshop/**"
+      - "practice/**"
+      - "samples/0*.txt"
+      - ".github/workflows/mcp-workshop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workshop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: workshop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test the search API
+        run: |
+          docker compose --profile challenge config --quiet
+          docker compose build rag mcp
+          docker compose run --rm rag python -m unittest discover -s workshop/tests -v
+      - name: Prepare E5 and start the offline RAG service
+        run: |
+          docker compose run --rm -e HF_HUB_OFFLINE=0 rag python -m workshop.rag_api
+          docker compose up -d --wait rag
+          curl -fsS http://127.0.0.1:8000/health
+      - name: Exercise the MCP checkpoints over Streamable HTTP
+        run: |
+          for step in step2 step3; do
+            docker compose --env-file "checkpoints/$step.env" up -d --wait --no-deps mcp
+            docker compose exec -T mcp python check.py "$step"
+          done
+          docker compose --env-file checkpoints/challenge.env --profile challenge up -d --wait
+          docker compose exec -T mcp python check.py challenge
+      - name: Show workshop logs on failure
+        if: failure()
+        run: docker compose --profile challenge logs --tail=100
+      - name: Stop workshop
+        if: always()
+        run: docker compose --profile challenge down
