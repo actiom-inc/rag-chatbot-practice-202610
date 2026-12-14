@@ -41,9 +41,13 @@ docker compose exec -T mcp python check.py step3
 
 ## 答え合わせ
 
+**STEP 2**　名前とバージョンは任意です。チェックは両方に値があるかを調べます。完成版の `stateless_http=True` は実装例で、指定自体は採点しません。
+
+**STEP 3**　チェックは2問の results をAPIと照合します。説明文の内容、入力範囲やエラー処理も10ページと見比べてください。
+
 **STEP 4**　在宅勤務は原則、前営業日18時までに申請します。Pythonのリストへの要素追加に社内検索は不要です。住宅手当の金額は資料にありません。在宅勤務の通信費補助と混同していないか確かめます。
 
-**STEP 5**　受講者用スライド17の記入欄に沿って、[空室一覧](exercise/hotels.csv) と [出張旅費規程 v2](../samples/04_travel_policy.txt) を照合します。
+**STEP 5**　受講者用スライド17の答え合わせに沿って、[空室一覧](exercise/hotels.csv) と [出張旅費規程 v2](../samples/04_travel_policy.txt) を照合します。
 
 | 確認すること | 判断と根拠 |
 | --- | --- |

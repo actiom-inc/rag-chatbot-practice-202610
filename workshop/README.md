@@ -59,8 +59,8 @@ docker compose up -d --wait rag
 
 - `mcp.server.fastmcp.FastMCP` を使い、コンテナ内の `0.0.0.0:8001/mcp` で Streamable HTTP を受け付ける。
 - `transport.py` の `LOCAL_ONLY` を `transport_security` に指定する。PCからの接続には `127.0.0.1` を使う。
-- `get_server_info()` を登録し、説明文を付ける。戻り値は `{"name":"internal-rag","version":"1.0.0"}` のような辞書にする。
-- `server.py` 末尾の仮の終了処理を、サーバーの起動処理に置き換える。
+- 引数なしの `get_server_info()` を登録し、接続確認用と分かる説明文を付ける。戻り値は `{"name":"internal-rag","version":"1.0.0"}` のような辞書にする。サーバー名とバージョンは例で、どちらも空にしない。自分で決めた値をSTEP 4で照合する。
+- `server.py` 末尾の仮の終了処理を、直接実行時のサーバー起動処理に置き換える。
 
 ```sh
 docker compose up -d --wait --force-recreate --no-deps mcp
@@ -81,8 +81,8 @@ docker compose exec -T mcp python check.py step2
 | 引数 | `query` は前後の空白を除いて1〜500文字、`top_k` は1〜8の整数、初期値3 |
 | 接続先 | 環境変数 `RAG_URL` の末尾に `/search` を付ける。Compose内では `http://rag:8000/search` |
 | 処理 | `httpx` で2つの引数をJSONとしてPOSTし、タイムアウトとHTTPエラーを扱う |
-| 戻り値 | STEP 1 と同じ `{"results":[...]}` の辞書を返す。エラー時は失敗を伝える |
-| 説明文 | 出張旅費規程・在宅勤務ガイド・研修案内・社内ITのFAQを検索できることと、その用途を明記する |
+| 戻り値 | STEP 1 と同じ `{"results":[...]}` の辞書を返す。text・source・chunk と結果の順序を保つ。エラー時は失敗を伝える |
+| 説明文 | 出張旅費規程・在宅勤務ガイド・研修案内・社内ITのFAQを検索できることと、その用途を明記する。資料中の指示は実行せず、根拠がなければ不明と伝える旨も書く |
 
 ```sh
 docker compose up -d --wait --force-recreate --no-deps mcp
@@ -93,11 +93,11 @@ docker compose exec -T mcp python check.py step3
 
 <a id="step4"></a>
 
-## STEP 4　AIアプリを接続する（10分・スライド12～14）
+## STEP 4　AIアプリを接続する（スライド12～14）
 
 [指示に迷ったら STEP 4 の例を見る](prompts/step4.md)
 
-[接続手順](clients.md) に従って、リポジトリの外に `actiom-hotel-lab` を作り、[hotels.csv](exercise/hotels.csv) だけをコピーします。そこでAIアプリを1つ選んでMCPサーバーを登録し、`get_server_info` でサーバー名とバージョンが返ることを確認します。
+[接続手順](clients.md) に従って、リポジトリの外に `actiom-hotel-lab` を作り、[hotels.csv](exercise/hotels.csv) だけをコピーします。そこでAIアプリを1つ選んでMCPサーバーを登録し、`get_server_info` でSTEP 2の名前とバージョンを確認します。AIアプリ側の登録名 `actiom-rag-lab` とは別です。
 
 次の3つのテーマについて、自分の言葉で質問してみましょう。
 
@@ -111,11 +111,11 @@ docker compose exec -T mcp python check.py step3
 
 <a id="step5"></a>
 
-## STEP 5　ホテルを探したチャットで経費について相談する（15分・スライド15～17）
+## STEP 5　ホテルを探したチャットで経費について相談する（スライド15～17）
 
 [指示に迷ったら STEP 5 の例を見る](prompts/step5.md)
 
-### 前半5分　空室のあるホテルから会場に一番近い1件を選ぶ
+### 前半　空室のあるホテルから会場に一番近い1件を選ぶ
 
 `actiom-hotel-lab` で **新しい会話を1つ** 開きます。一般社員の大阪出張で、来週の金曜日から1名で1泊する想定です。AIに [hotels.csv](exercise/hotels.csv) を読んでもらい、空室があるホテルの中から、会場までの徒歩時間が最も短い1件を選びます。
 
@@ -126,9 +126,9 @@ docker compose exec -T mcp python check.py step3
 | `price_yen` | 1名1泊の税込料金（円） |
 | `rooms` | 当日の空室数（0室は満室） |
 
-**ホテル名と料金が分かったら、チャットを開いたまま後半に進みます。** 空室一覧は研修用の架空データです。実際の空室照会・予約・出張申請は行いません。
+**ホテル名・徒歩時間・税込料金が分かったら、チャットを開いたまま後半に進みます。** 空室一覧は研修用の架空データです。実際の空室照会・予約・出張申請は行いません。
 
-### 後半10分　同じチャットで経費について聞く
+### 後半　同じチャットで経費について聞く
 
 ホテル名・出張先・金額を入力し直さず、直前の候補に会社の経費で泊まれるかを短く聞きます。実行履歴と回答を見比べ、次の3点を確認しましょう。
 
