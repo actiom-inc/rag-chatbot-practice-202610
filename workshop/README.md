@@ -5,6 +5,8 @@
 
 前半の講義で `search_rag` と呼んだ検索ツールを、この教材では `search_internal_documents` という名前で実装します。各STEPで、AIへの指示は自分の言葉で考えてください。
 
+指示に迷ったら [STEP別のサンプルプロンプト](prompts/README.md) を参照してください。
+
 | 場所 | 役割 | 作業する人 |
 | --- | --- | --- |
 | PCのAIエージェント | 空室一覧から候補を選び、検索した条文をもとに同じ会話で答える | 受講者が接続・依頼 |
@@ -13,7 +15,7 @@
 
 ## 研修までに済ませること（スライド21）
 
-Git、Docker Desktop（LinuxはDocker EngineとCompose V2でも可）、ログイン済みの **Codex CLI・Claude Code・Gemini CLIのいずれか1つ** を用意してください。PCにPythonを入れる必要はありません。検索用のAPIキーや前回の `.env` も不要です。AIエージェントの利用には各サービスの契約・利用枠が必要です。
+Git、Docker Desktop（LinuxはDocker EngineとCompose V2でも可）、ログイン済みの [AIアプリ](clients.md)（VS Code拡張機能・デスクトップアプリ・CLIのいずれか1つ） を用意してください。PCにPythonを入れる必要はありません。検索用のAPIキーや前回の `.env` も不要です。AIエージェントの利用には各サービスの契約・利用枠が必要です。
 
 初回はDockerイメージとモデルのダウンロードに時間がかかります。前回の作業を残したい方は、別のフォルダに取得します。最新の教材を取得済みなら、`workshop` に移動して3行目から始めます。
 
@@ -28,10 +30,12 @@ docker compose up -d --wait rag
 [起動確認](http://127.0.0.1:8000/health) で `documents` が 4、`chunks` が 9 なら準備完了です。`docker compose down` で停止してもモデルは残ります。研修中は保存したモデルをオフラインで使います。
 
 - ターミナルAでは、Dockerのコマンドをすべて **`workshop` フォルダ** で実行します。リポジトリ直下では前回のチャット画面が起動します。
-- 実装用にターミナルBを開き、`workshop/mcp_server` でAIコーディングツールを起動します。編集するのは [server.py](mcp_server/server.py) だけです。
+- CLIの場合は実装用にターミナルBを開きます。`workshop/mcp_server` でAIコーディングツールを起動します。編集するのは [server.py](mcp_server/server.py) だけです。
 - 実際の社内資料・個人情報・秘密情報は扱いません。AIが読み取ったファイルや検索結果が利用先のAIサービスに送られる場合があります。
 
 ## STEP 1　社内資料を検索する（10分・スライド5～7）
+
+[指示に迷ったら STEP 1 の例を見る](prompts/step1.md)
 
 ```sh
 docker compose up -d --wait rag
@@ -49,6 +53,8 @@ docker compose up -d --wait rag
 
 ## STEP 2　MCPサーバーを作る（20分・スライド8～9）
 
+[指示に迷ったら STEP 2 の例を見る](prompts/step2.md)
+
 次の要件を読み、AIへの指示を自分で考えてください。実装に詰まったときだけ [実装のヒント](hints.md) を使います。
 
 - `mcp.server.fastmcp.FastMCP` を使い、コンテナ内の `0.0.0.0:8001/mcp` で Streamable HTTP を受け付ける。
@@ -64,6 +70,8 @@ docker compose exec -T mcp python check.py step2
 **完了の目安**　ツール一覧、サーバー名、バージョンと `OK: step2` が出る。エラーが出たら [復帰手順](#recovery) へ。
 
 ## STEP 3　検索ツールを追加する（15分・スライド10～11）
+
+[指示に迷ったら STEP 3 の例を見る](prompts/step3.md)
 
 `get_server_info` を残し、次のツールを同じファイルに追加します。
 
@@ -87,7 +95,9 @@ docker compose exec -T mcp python check.py step3
 
 ## STEP 4　AIアプリを接続する（10分・スライド12～14）
 
-[接続手順](clients.md) に従って、リポジトリの外に `actiom-hotel-lab` を作り、[hotels.csv](exercise/hotels.csv) だけをコピーします。そこでCLIを1つ選んでMCPサーバーを登録し、`get_server_info` でサーバー名とバージョンが返ることを確認します。
+[指示に迷ったら STEP 4 の例を見る](prompts/step4.md)
+
+[接続手順](clients.md) に従って、リポジトリの外に `actiom-hotel-lab` を作り、[hotels.csv](exercise/hotels.csv) だけをコピーします。そこでAIアプリを1つ選んでMCPサーバーを登録し、`get_server_info` でサーバー名とバージョンが返ることを確認します。
 
 次の3つのテーマについて、自分の言葉で質問してみましょう。
 
@@ -102,6 +112,8 @@ docker compose exec -T mcp python check.py step3
 <a id="step5"></a>
 
 ## STEP 5　ホテルを探したチャットで経費について相談する（15分・スライド15～17）
+
+[指示に迷ったら STEP 5 の例を見る](prompts/step5.md)
 
 ### 前半5分　空室のあるホテルから会場に一番近い1件を選ぶ
 
@@ -132,7 +144,7 @@ docker compose exec -T mcp python check.py step3
 
 ## 終了時（スライド19）
 
-CLIを終了し、`actiom-hotel-lab` で [今回の登録を解除](clients.md#remove) します。ターミナルAの `workshop` に戻って以下を実行します。
+`actiom-hotel-lab` で [今回の登録を解除](clients.md#remove) します。ターミナルAの `workshop` に戻って以下を実行します。
 
 ```sh
 docker compose --profile challenge down
@@ -154,7 +166,7 @@ docker compose logs --tail=50 rag mcp
 | Swagger UIが白い | 外部の画面用ファイルを取得できない場合は下記の代替コマンドを使用 |
 | 8000／8001が使用中 | 他の研修環境やアプリが使用していないか確認。不要な自分の環境だけを停止 |
 | MCPから検索できない | コンテナ内の接続先は `rag:8000`。PCから接続するMCPのURLには末尾の `/mcp` が必要 |
-| 空室一覧が見つからない | CLIの作業場所と `hotels.csv` のファイル名を確認。[コピー手順](clients.md) またはスライド22で準備 |
+| 空室一覧が見つからない | AIアプリの作業場所と `hotels.csv` のファイル名を確認。[コピー手順](clients.md) またはスライド22で準備 |
 | 別のホテルについて回答した | 同じチャットに候補と料金が残っているか確認。会話を開き直した場合は [STEP 5の前半](#step5) から再開 |
 | 検索ツールを使ったか分からない | [実行履歴とログ](clients.md#check) を照合。検索に失敗した場合は経費の判断を保留する |
 | 修正が反映されない | 編集後は該当STEPの起動コマンドを再実行し、AIのセッションを開き直す |

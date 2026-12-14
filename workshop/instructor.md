@@ -21,10 +21,10 @@ docker compose exec -T mcp python check.py step3
 
 ## 完成デモ（スライド4）
 
-1. [接続手順](clients.md) でCLIを1つ選びます。受講者と同じ操作を後で試せるよう、デモ用には未使用の別フォルダと登録名（例 `actiom-hotel-demo`）を使います。フォルダに置くのは `hotels.csv` だけです。
+1. [接続手順](clients.md) でAIアプリを1つ選びます。受講者と同じ操作を後で試せるよう、デモ用には未使用の別フォルダと登録名（例 `actiom-hotel-demo`）を使います。フォルダに置くのは `hotels.csv` だけです。
 2. 一般社員の大阪出張で来週の金曜日から1名1泊という条件を伝え、空室がある中で会場に一番近いホテルを選んでもらいます。CSVを読んだ履歴と候補の料金を見せます。
 3. 同じチャットでホテル名・出張先・金額を繰り返さず、経費について尋ねます。`search_internal_documents` に渡った検索語、戻った条文、回答の順に確認します。
-4. 実装に移る前にCLIを終了して [デモ用の登録だけを解除](clients.md#remove) し、`workshop` で `docker compose stop mcp` を実行します。`rag` は起動したままにします。
+4. 実装に移る前に[デモ用の登録だけを解除](clients.md#remove) し、`workshop` で `docker compose stop mcp` を実行します。`rag` は起動したままにします。
 
 ## 当日の進行
 
@@ -34,7 +34,7 @@ docker compose exec -T mcp python check.py step3
 | 10〜20分 | 5〜7 | STEP 1　検索API。第9条の途中で文章が切れ、次のチャンクに続くことを確認 |
 | 20〜40分 | 8〜9 | STEP 2　接続確認。遅れたら自作コードを退避し、[STEP 2完成版](checkpoints/step2.py) を `server.py` にコピーして次へ |
 | 40〜55分 | 10〜11 | STEP 3　検索ツール。時間が足りなければ [完成版で起動](README.md#recovery) |
-| 55〜65分 | 12〜14 | STEP 4　CSVの準備、CLI登録、接続とツールの使い分けを確認 |
+| 55〜65分 | 12〜14 | STEP 4　CSVの準備、MCP登録、接続とツールの使い分けを確認 |
 | 65〜70分 | 15 | STEP 5前半　新しい会話で、空室があって会場に最も近いホテルを1件選ぶ |
 | 70〜80分 | 16 | STEP 5後半　同じ会話で経費を相談。余裕があれば最安の空室に変更して比較 |
 | 80〜90分 | 17〜20 | 答え合わせ、権限と検索エラー、登録解除、まとめ・質問 |
@@ -75,4 +75,4 @@ docker compose exec -T mcp python check.py challenge
 
 ## 片付け
 
-CLI登録を解除してから `docker compose --profile challenge down` を実行します。モデルキャッシュは次回も利用できます。DBは起動時に指定した4資料から再作成されます。前回のDB、追加サンプル、改訂版、ユーザーのアップロード資料は参照しません。
+MCP登録を解除してから `docker compose --profile challenge down` を実行します。モデルキャッシュは次回も利用できます。DBは起動時に指定した4資料から再作成されます。前回のDB、追加サンプル、改訂版、ユーザーのアップロード資料は参照しません。
